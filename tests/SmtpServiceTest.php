@@ -5,6 +5,7 @@ namespace CatLab\Mailer\Tests;
 use CatLab\Mailer\Collections\ContactCollection;
 use CatLab\Mailer\Collections\ImageCollection;
 use CatLab\Mailer\Exceptions\MailException;
+use CatLab\Mailer\Models\Attachment;
 use CatLab\Mailer\Models\Contact;
 use CatLab\Mailer\Models\Image;
 use CatLab\Mailer\Models\Mail;
@@ -113,6 +114,36 @@ class SmtpServiceTest extends TestCase
         $message = $this->api('GET', '/api/v1/message/' . $list['messages'][0]['ID']);
         $this->assertSame('', $message['HTML']);
         $this->assertStringContainsString('Just text.', $message['Text']);
+    }
+
+    public function testSendsStringAttachment()
+    {
+        $to = new ContactCollection();
+        $to[] = 'to@example.com';
+
+        $calendar = "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n";
+
+        $mail = new Mail();
+        $mail->setFrom('info@example.com');
+        $mail->setTo($to);
+        $mail->setSubject('Calendar');
+        $mail->setBody('<p>See the attachment.</p>');
+        $mail->addAttachment(new Attachment('quiz.ics', 'text/calendar', $calendar));
+
+        $this->assertTrue($this->service()->send($mail));
+
+        $list = $this->api('GET', '/api/v1/messages');
+        $id = $list['messages'][0]['ID'];
+        $message = $this->api('GET', '/api/v1/message/' . $id);
+
+        $this->assertCount(1, $message['Attachments']);
+        $part = $message['Attachments'][0];
+        $this->assertSame('quiz.ics', $part['FileName']);
+        $this->assertSame('text/calendar', $part['ContentType']);
+        $this->assertSame(
+            $calendar,
+            file_get_contents('http://' . $this->host . ':8025/api/v1/message/' . $id . '/part/' . $part['PartID'])
+        );
     }
 
     public function testUnreachableServerThrowsMailException()

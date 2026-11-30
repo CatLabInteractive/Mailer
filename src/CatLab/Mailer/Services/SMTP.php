@@ -81,6 +81,15 @@ class SMTP extends Service
                 $mail->addAttachment($image->getPath(), $image->getName(), 'base64', $image->getMimeType());
             }
 
+            foreach ($sourceMail->getAttachments() as $attachment) {
+                $mail->addStringAttachment(
+                    $attachment->getContent(),
+                    $attachment->getFilename(),
+                    'base64',
+                    $attachment->getContentType()
+                );
+            }
+
             if ($sourceMail->getReplyTo()) {
                 $mail->addReplyTo($sourceMail->getReplyTo()->getEmail(), $sourceMail->getReplyTo()->getName());
             }

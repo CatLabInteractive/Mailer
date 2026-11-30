@@ -59,6 +59,11 @@ class Mail
 	private $images;
 
 	/**
+	 * @var Attachment[]
+	 */
+	private $attachments = [];
+
+	/**
 	 * @var Contact
 	 */
 	private $replyTo;
@@ -259,6 +264,24 @@ class Mail
 	public function setImages($images)
 	{
 		$this->images = $images;
+		return $this;
+	}
+
+	/**
+	 * @return Attachment[]
+	 */
+	public function getAttachments()
+	{
+		return $this->attachments;
+	}
+
+	/**
+	 * @param Attachment $attachment
+	 * @return self
+	 */
+	public function addAttachment(Attachment $attachment)
+	{
+		$this->attachments[] = $attachment;
 		return $this;
 	}
 
