@@ -12,6 +12,16 @@ The public API of this package is unchanged. Only code that used PHPMailer's
 global `PHPMailer` / `phpmailerException` classes directly needs to switch to
 `PHPMailer\PHPMailer\PHPMailer` / `PHPMailer\PHPMailer\Exception`.
 
+## Attachments
+A mail can carry files that are held in memory:
+
+```php
+$mail->addAttachment(new \CatLab\Mailer\Models\Attachment('quiz.ics', 'text/calendar', $calendar));
+```
+
+The content is the raw file content. The package does not limit the type,
+the size or the number of attachments. The application must do that.
+
 ## Tests
 ```bash
 composer install
